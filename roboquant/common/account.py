@@ -242,7 +242,7 @@ class Account:
             the sum of realized- and unrealized-PnL expressed in the
             base currency of the account.
         """
-        return self.convert(self.pnl())
+        return self.convert(self.pnl(*assets))
 
     def get_order(self, order_id: str) -> Order | None:
         """Return an order by its id, or None if no matching order can be found"""

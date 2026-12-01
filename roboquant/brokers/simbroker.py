@@ -92,7 +92,7 @@ class SimBroker(Broker):
         # position decrease
         elif (pos.size >= 0 and new_size > 0) or (pos.size <= 0 and new_size < 0):
             avg_price = pos.avg_price
-            pnl = asset.value(fill, price - pos.avg_price)
+            pnl = asset.value(-fill, price - pos.avg_price)
 
         # close or switch position side
         else:

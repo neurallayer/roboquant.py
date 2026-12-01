@@ -46,10 +46,10 @@ class Currency(str):
         parts = re.split(r"[^a-zA-Z0-9\s]", symbol)
         if len(parts) == 2:
             # Something like "EUR/USD" or "BTC_USDT"
-            return Currency(parts[1].upper)
+            return Currency(parts[1].upper())
         if len(parts) == 1 and len(symbol) == 6:
             # Something like EURUSD
-            return Currency(symbol[-3:].upper)
+            return Currency(symbol[-3:].upper())
         return Currency(default) if isinstance(default, str) else default
 
     def __rmatmul__(self, other: float | int ) -> "Amount":

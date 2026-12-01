@@ -77,7 +77,7 @@ class RandomWalk(MemoryFeed):
         spread = abs(random.gauss(mu=0.0, sigma=spread_dev)) * price / 2.0
         ask = price + spread
         bid = price - spread
-        return Quote(asset, array("f", [price, ask, volume, bid, volume]))
+        return Quote(asset, array("f", [ask, volume, bid, volume]))
 
     def _get_assets(
         self,

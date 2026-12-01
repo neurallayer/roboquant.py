@@ -233,6 +233,7 @@ class AlpacaHistoricStockFeed(_AlpacaHistoricFeed):
         assert isinstance(res, BarSet)
         freq = str(resolution)
         self._process_bars(res, freq, AssetClass.US_EQUITY)
+        self._update()
 
     def retrieve_trades(self, *symbols: str, start: datetime | str | None = None, end: datetime | str | None = None):
         """Retrieve trade data for the given symbols.

@@ -115,15 +115,19 @@ class LiveBroker(Broker):
         and fill are positive values. This method is used to create an order based on the state of an existing order at
         the broker.
         """
+
         order = Order(
             asset=asset,
             size=-Decimal(size), # Negative size for sell orders
             limit=float(limit) if limit is not None else None,
             tif=tif,
-            fill=Decimal(fill),
+            fill=-Decimal(fill), # Negative size for sell orders
             id = str(id),
             info=info
         )
+
+        assert order.size < 0, "Sell order size should be negative"
+        assert order.fill <= 0, "Sell order fill should be negative"
 
         return order
 
@@ -143,13 +147,16 @@ class LiveBroker(Broker):
         """
         order = Order(
             asset=asset,
-            size=Decimal(size), # Negative size for sell orders
+            size=Decimal(size),
             limit=float(limit) if limit is not None else None,
             tif=tif,
             fill=Decimal(fill),
             id = str(id),
             info=info
         )
+
+        assert order.size > 0, "Sell order size should be negative"
+        assert order.fill >= 0, "Sell order fill should be negative"
         return order
 
     @override
