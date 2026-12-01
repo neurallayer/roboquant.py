@@ -109,7 +109,7 @@ class SQLFeed(HistoricFeed, AssetSerializer):
 
         params = [timeframe.start.isoformat(), timeframe.end.isoformat()]
         if timeframe.inclusive:
-            cur.execute(SQLFeed._sql_select_by_date_inclusive, params)
+            return cur.execute(SQLFeed._sql_select_by_date_inclusive, params)
 
         return cur.execute(SQLFeed._sql_select_by_date, params)
 

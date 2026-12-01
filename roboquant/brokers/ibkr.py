@@ -131,7 +131,7 @@ class IBKRBroker(LiveBroker):
         account_id = account_id or accounts["accounts"][0]  # type: ignore
         client.account_id = account_id
         account_summary: AccountInfo = client.portfolio_account_information().data  # type: ignore
-        self.base_currency = rq.monetary.Currency(account_summary["currency"]) # type: ignore
+        self.base_currency = rq.common.monetary.Currency(account_summary["currency"])
         logger.info(f"using account={account_id} with base-currency={self.base_currency}")
 
         # We also need to call this once before using other order related calls

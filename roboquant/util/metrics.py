@@ -32,7 +32,7 @@ class PNLMetric(Metric):
         self.max_gain: float = 0.0
         self.first_equity: float | None = None
         self.prev_equity: float | None = None
-        self.max_equity: float = sys.float_info.min
+        self.max_equity: float = -sys.float_info.max
         self.min_equity: float = sys.float_info.max
 
     @override

@@ -450,7 +450,7 @@ class EquityFeature(Feature[Account]):
 
     @override
     def calc(self, value: Account) -> NPFloatArray:
-        return np.array(value.equity_value(), dtype=np.float32)
+        return np.array([value.equity_value()], dtype=np.float32)
 
     @override
     def size(self):
@@ -471,8 +471,8 @@ class UnrealizedPNLFeature(Feature[Account]):
         mkt_value = value.convert(value.mkt_value())
         pnl = value.convert(value.unrealized_pnl())
         if mkt_value and pnl:
-            return np.array(pnl / mkt_value, dtype=np.float32)
-        return np.array(0.0, dtype=np.float32)
+            return np.array([pnl / mkt_value], dtype=np.float32)
+        return np.array([0.0], dtype=np.float32)
 
     @override
     def size(self):

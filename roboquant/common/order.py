@@ -60,7 +60,7 @@ class Order:
     to the broker. This is also used to determine when a DAY order has expired."""
 
     def __post_init__(self):
-        if self.size.is_zero() and id == "":
+        if self.size.is_zero() and self.id == "":
                 raise ValueError("Can only Cancel orders with an Id")
 
     def cancel(self) -> "Order":
