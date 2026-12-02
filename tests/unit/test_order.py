@@ -19,7 +19,7 @@ class TestOrder(unittest.TestCase):
         self.assertTrue(order.is_limit_order)
 
         # Cannot create modify an order without an id
-        self.assertRaises(AssertionError,
+        self.assertRaises(ValueError,
             lambda : order.modify(limit=100)
         )
 
@@ -34,7 +34,7 @@ class TestOrder(unittest.TestCase):
         order = replace(order, id="123")
 
         # Cannot set a limit on a market order
-        self.assertRaises(AssertionError,
+        self.assertRaises(ValueError,
             lambda : order.modify(limit=100)
         )
 

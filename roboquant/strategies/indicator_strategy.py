@@ -12,7 +12,7 @@ class IndicatorStrategy(Strategy):
     """Abstract base class for other strategies that helps to implement trading solutions
     based on technical indicators using a history of bars (aka candlesticks).
 
-    Subclasses should implement the `process_asset` method. This method is only invoked once
+    Subclasses should implement the `_create_signal` method. This method is only invoked once
     there is at least the `size` history for an individual asset available.
     """
 
@@ -40,7 +40,7 @@ class IndicatorStrategy(Strategy):
 
         Example:
         ```
-        prices = ohlcv.close()
+        prices = ohlcv.close
         if prices[-10:].mean() > prices[-20:].mean():
             return Signal.buy(asset)
         ```
@@ -52,7 +52,7 @@ class MultiAssetIndicatorStrategy(Strategy):
     """Abstract base class for other strategies that helps to implement trading solutions
     based on technical indicators using a history of bars (aka candlesticks).
 
-    Compared to the `TaStrategy`, this class is designed to work with multiple assets at the same time.
+    Compared to `IndicatorStrategy`, this class is designed to work with multiple assets at the same time.
     So you can create signals based on the history of multiple assets.
 
     Subclasses should implement the `process_assets` method. This method is only invoked once

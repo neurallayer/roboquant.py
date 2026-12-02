@@ -64,19 +64,20 @@ class PNLMetric(Metric):
         if self.prev_equity is None:
             self.prev_equity = equity
 
-        result = equity / self.prev_equity - 1.0
+        # avoid ZeroDivisionError when there is no meaningful previous equity
+        result = equity / self.prev_equity - 1.0 if self.prev_equity else 0.0
         self.prev_equity = equity
         return result
 
     def __get_max_drawdown(self, equity: float) -> float:
         self.max_equity = max(equity, self.max_equity)
-        drawdown = equity / self.max_equity - 1.0
+        drawdown = equity / self.max_equity - 1.0 if self.max_equity else 0.0
         self.max_drawdown = min(drawdown, self.max_drawdown)
         return self.max_drawdown
 
     def __get_max_gain(self, equity: float) -> float:
         self.min_equity = min(equity, self.min_equity)
-        gain = equity / self.min_equity - 1.0
+        gain = equity / self.min_equity - 1.0 if self.min_equity else 0.0
         self.max_gain = max(gain, self.max_gain)
         return self.max_gain
 

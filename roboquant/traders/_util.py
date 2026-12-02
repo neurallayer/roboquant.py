@@ -28,6 +28,9 @@ def get_order_size(signal: Signal, price: float, order_amount: Amount, time: dat
     Time is used when a conversion is needed between the asset currency and the order amount currency.
     """
     one_contract_value = signal.asset.amount(decimal.Decimal(1), price).convert_to(order_amount.currency, time)
+    # no order if there is no buying power left or the contract has no (positive) value
+    if order_amount.value <= 0 or one_contract_value == 0:
+        return decimal.Decimal(0)
     size = signal.rating * order_amount.value / one_contract_value
     return round_number(size, step_size)
 

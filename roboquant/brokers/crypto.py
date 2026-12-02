@@ -1,3 +1,5 @@
+import logging
+from decimal import Decimal
 from typing import Any, override
 
 import ccxt
@@ -6,11 +8,12 @@ from roboquant.brokers.livebroker import LiveBroker
 from roboquant.common.account import Account
 from roboquant.common.asset import Crypto
 from roboquant.common.event import Event
-from roboquant.common.monetary import Amount, Wallet
+from roboquant.common.monetary import Amount, Currency, Wallet
 from roboquant.common.order import Order
 from roboquant.common.position import Position
 from roboquant.common.timeframe import utcnow
-from roboquant.feeds.crypto import logger
+
+logger = logging.getLogger(__name__)
 
 
 class CryptoBroker(LiveBroker):
@@ -36,13 +39,16 @@ class CryptoBroker(LiveBroker):
     def _place_order(self, order: Order) -> None:
         # Default implementation for placing an order
         side = "buy" if order.is_buy else "sell"
-        result: dict[str, Any] = self.__exchange.create_order(
-            symbol=order.asset.symbol,
-            type="limit",
-            side=side,
-            amount=float(abs(order.size)),
-            price=order.limit,
-        )
+        amount = float(abs(order.size))
+        symbol = order.asset.symbol
+        if order.is_mkt_order:
+            result: dict[str, Any] = self.__exchange.create_order(
+                symbol=symbol, type="market", side=side, amount=amount,
+            )
+        else:
+            result = self.__exchange.create_order(
+                symbol=symbol, type="limit", side=side, amount=amount, price=order.limit,
+            )
         logger.info("result place order order=%s result=%s", order, result)
 
     @override
@@ -55,13 +61,20 @@ class CryptoBroker(LiveBroker):
         - fetch_positions
         """
         balance: dict[str, Any] = self.__exchange.fetch_balance()
+        free: dict[str, Any] = balance.get("free") or {}
+        total: dict[str, Any] = balance.get("total") or {}
         cash = Wallet()
-        for currency, value in balance["free"].items():
-            if value > 0:
-                cash += Amount(currency, value)
+        for currency, value in free.items():
+            if value and float(value) > 0:
+                cash += Amount(Currency(currency), float(value))
 
-        info: dict[str, Any] = balance["info"]
-        bp = Amount(info["currency"], float(info["buying_power"]))
+        info: dict[str, Any] = balance.get("info") or {}
+        # not every exchange reports buying power; fall back to total collateral in the account currency
+        bp_currency = Currency(info.get("currency") or (next(iter(cash.keys()), None)) or "USD")
+        bp_value = info.get("buying_power")
+        if bp_value is None:
+            bp_value = total.get(bp_currency, free.get(bp_currency, 0.0))
+        bp = Amount(bp_currency, float(bp_value or 0.0))
 
         return Account(
             buying_power=bp,
@@ -86,11 +99,11 @@ class CryptoBroker(LiveBroker):
         result: list[Order] = []
         for order in orders:
             asset = Crypto.from_symbol(order["symbol"])
-            size = order["amount"]
-            limit = order["price"]
-            size = size if order["side"] == "buy" else -size
-            id = order["id"]
-            o = Order(asset, size, limit, id=id)
+            size = Decimal(str(order.get("amount") or 0))
+            if order["side"] != "buy":
+                size = -size
+            limit = order.get("price")
+            o = Order(asset, size, float(limit) if limit is not None else None, id=str(order.get("id")))
             result.append(o)
         return result
 
@@ -103,14 +116,26 @@ class CryptoBroker(LiveBroker):
             return result
 
         for position in positions:
-            size = position["amount"]
+            size = Decimal(str(position.get("amount") or 0))
             asset = Crypto.from_symbol(position["symbol"])
-            size = position["amount"]
-            avg_entry_price = position["entry_price"]
+            avg_entry_price = float(position.get("entry_price") or 0.0)
             p = Position(asset, size, avg_entry_price, float("nan"))
             result.append(p)
         return result
 
     @override
     def _update_order(self, order: Order) -> None:
-        raise NotImplementedError
+        # Modify a resting order. Not every exchange supports `editOrder`.
+        if not self.__exchange.has.get("editOrder"):
+            raise NotImplementedError(f"Exchange {self.__exchange} does not support editing orders")
+        side = "buy" if order.is_buy else "sell"
+        order_type = "market" if order.is_mkt_order else "limit"
+        result = self.__exchange.edit_order(
+            order.id,
+            symbol=order.asset.symbol,
+            type=order_type,
+            side=side,
+            amount=float(abs(order.remaining)),
+            price=order.limit,
+        )
+        logger.info("result update order order=%s result=%s", order, result)

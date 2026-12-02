@@ -1,4 +1,3 @@
-from itertools import groupby
 from statistics import mean
 from typing import Literal, override
 
@@ -47,12 +46,17 @@ class MultiStrategy(Strategy):
                 return list(d.values())
             case "mean":
                 result: list[Signal] = []
-                def __group_asset(signal: Signal) -> Asset:
-                    return signal.asset
-                for key, group in groupby(signals, __group_asset):
-                    rating = mean(signal.rating for signal in group)
+                grouped: dict[Asset, list[float]] = {}
+                order: list[Asset] = []  # preserve first-seen order
+                for signal in signals:
+                    if signal.asset not in grouped:
+                        grouped[signal.asset] = []
+                        order.append(signal.asset)
+                    grouped[signal.asset].append(signal.rating)
+                for asset in order:
+                    rating = mean(grouped[asset])
                     if rating:
-                        result.append(Signal(key, rating))
+                        result.append(Signal(asset, rating))
                 return result
             case _:
                 raise ValueError("unsupported signal filter")

@@ -27,7 +27,7 @@ def set_dark_style():
 
 def set_light_style():
     """Set a light style for matplotlib plots. This function modifies the default
-    matplotlib style to use a dark background.
+    matplotlib style to use a light background.
 
     It also sets some default parameters for the grid, figure size,
     and line width.

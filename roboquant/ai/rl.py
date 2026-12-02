@@ -21,7 +21,7 @@ from roboquant.strategies.strategy import Strategy
 from roboquant.traders.flextrader import FlexTrader
 from roboquant.traders.trader import Trader
 
-register(id="roboquant/StrategyEnv-v0", entry_point="roboquant.ai.envs:StrategyEnv")
+register(id="roboquant/StrategyEnv-v0", entry_point="roboquant.ai.rl:TradingEnv")
 logger = logging.getLogger(__name__)
 
 

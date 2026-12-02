@@ -1,4 +1,3 @@
-import random
 import string
 from array import array
 from datetime import datetime, timedelta, timezone
@@ -64,17 +63,15 @@ class RandomWalk(MemoryFeed):
     def __get_trade(asset: Asset, price: float, volume: float, _: Any) -> TradePrice:
         return TradePrice(asset, price, volume)
 
-    @staticmethod
-    def __get_bar(asset: Asset, price: float, volume: float, spread_dev: float) -> Bar:
-        high = price * (1.0 + abs(random.gauss(mu=0.0, sigma=spread_dev)))
-        low = price * (1.0 - abs(random.gauss(mu=0.0, sigma=spread_dev)))
-        close = random.uniform(low, high)
+    def __get_bar(self, asset: Asset, price: float, volume: float, spread_dev: float) -> Bar:
+        high = price * (1.0 + abs(self._rnd.normal(0.0, spread_dev)))
+        low = price * (1.0 - abs(self._rnd.normal(0.0, spread_dev)))
+        close = self._rnd.uniform(low, high)
         prices = array("f", [price, high, low, close, volume])
         return Bar(asset, prices)
 
-    @staticmethod
-    def __get_quote(asset: Asset, price: float, volume: float, spread_dev: float) -> Quote:
-        spread = abs(random.gauss(mu=0.0, sigma=spread_dev)) * price / 2.0
+    def __get_quote(self, asset: Asset, price: float, volume: float, spread_dev: float) -> Quote:
+        spread = abs(self._rnd.normal(0.0, spread_dev)) * price / 2.0
         ask = price + spread
         bid = price - spread
         return Quote(asset, array("f", [ask, volume, bid, volume]))

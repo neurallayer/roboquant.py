@@ -145,7 +145,7 @@ class Crypto(Asset):
             return Crypto(symbol, Currency(parts[1]))
         if len(parts) == 1 and len(symbol) == 6:
             return Crypto(symbol, Currency(symbol[-3:]))
-        raise ValueError("Cannot convert symbol %s to Forex", symbol)
+        raise ValueError("Cannot convert symbol %s to Crypto", symbol)
 
 
 @dataclass(frozen=True, slots=True)

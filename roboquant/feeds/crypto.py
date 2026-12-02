@@ -30,7 +30,7 @@ class CryptoFeed(MemoryFeed):
         Create a new CryptoFeed instance
         Args:
             symbols: list of symbols to retrieve
-            start_date: the start date of the data to retrieve, default in `2020-01-01`
+            start_date: the start date of the data to retrieve, default `2025-01-01T00:00:00`
             end_date: the end date of the data to retrieve, default is `None` (today)
             interval: the interval of the data to retrieve, default is `1d` (daily)
         """

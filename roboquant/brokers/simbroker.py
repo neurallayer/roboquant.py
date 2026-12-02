@@ -240,7 +240,8 @@ class SimBroker(Broker):
         for order in self._orders.values():
             if self.__is_increase_position(order):
                 price = self._prices[order.asset].price(self.price_type)
-                result += order.remaining_amount(price)
+                # reserve buying power using the absolute notional, regardless of order side
+                result += abs(order.remaining_amount(price))
         return result
 
     def _calculate_short_positions(self) -> Wallet:

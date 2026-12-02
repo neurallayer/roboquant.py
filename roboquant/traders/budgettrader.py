@@ -62,7 +62,7 @@ class BudgetTrader(Trader):
                 logger.info("existing order exists")
                 continue
 
-            if asset in result:
+            if any(o.asset == asset for o in result):
                 logger.info("multiple signals for same asset")
                 continue
 
@@ -97,7 +97,7 @@ class BudgetTrader(Trader):
                     value = order.remaining_amount(price).convert_to(base_currency, event.time)
                     buying_power -= abs(value)
             else:
-                assert pos_size, "position size should be non-zero"
+                # EXIT signals with no open position simply produce no orders
                 for pos in si.close_positions(account.positions):
                     result.append(pos.close_order())
 

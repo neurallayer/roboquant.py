@@ -518,7 +518,7 @@ class DayOfWeekFeature(Feature[Event]):
 class DayOfMonthFeature(Feature[Event]):
     """Calculate the day of month where the first day of the month is 0 and the last day is 30.
     Result can be one-hot encoded or not, depending on the `one_hot_encoded` parameter.
-    If `one_hot_encoded` is True, the result will be a 30-element array else the result will be a single value.
+    If `one_hot_encoded` is True, the result will be a 31-element array else the result will be a single value.
 
     For example, if the event time is the 15th of the month, the result will be:
     - one-hot encoded: [0.0, 0.0, ..., 1.0, 0.0, ..., 0.0] (1.0 at index 14)

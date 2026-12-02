@@ -572,7 +572,7 @@ class Wallet(defaultdict[Currency, float]):
         Returns:
             The converted monetary value.
         """
-        return sum(amount.convert_to(currency, dt) for amount in self.amounts())
+        return sum((amount.convert_to(currency, dt) for amount in self.amounts()), 0.0)
 
     def __repr__(self) -> str:
         """Return a string representation of the wallet without any formatting on the

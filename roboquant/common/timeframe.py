@@ -19,6 +19,9 @@ def value_to_utc(value: int|str|datetime) -> datetime:
     if isinstance(value, int):
         value = f"{value}0101"
     value = datetime.fromisoformat(value) if isinstance(value,str) else value
+    # naive datetimes are assumed to already be in UTC (not local time)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
 
 
@@ -47,6 +50,11 @@ class Timeframe:
             end (datetime): End datetime.
             inclusive (bool): Should the end datetime be inclusive, default is False.
         """
+        # naive datetimes are assumed to already be in UTC (not local time)
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=timezone.utc)
+        if end.tzinfo is None:
+            end = end.replace(tzinfo=timezone.utc)
         self.start: datetime = start.astimezone(timezone.utc)
         self.end: datetime = end.astimezone(timezone.utc)
         self.inclusive: bool = inclusive
@@ -98,7 +106,8 @@ class Timeframe:
             Timeframe: A new Timeframe instance.
 
         Usage:
-            tf = Timeframe.previous(days=365)
+            tf = Timeframe.previous(timedelta(days=365))
+            tf = Timeframe.previous("365 days")
         """
         if isinstance(duration, str):
             duration = pd.to_timedelta(duration)
@@ -110,10 +119,10 @@ class Timeframe:
     @staticmethod
     def next(duration: timedelta | str, inclusive : bool = False) -> "Timeframe":
         """
-        Convenient method to create a future timeframe, the kwargs arguments will be passed to the timedelta.
+        Convenient method to create a future timeframe.
         The start date is now.
 
-        For example, if you want a timeframe for next three hours: `tf = Timeframe.next(hours = 3)`
+        For example, if you want a timeframe for next three hours: `tf = Timeframe.next(timedelta(hours=3))`
 
         Args:
             duration: how long in the future should the timeframe extend.
@@ -124,7 +133,7 @@ class Timeframe:
 
         Usage:
         ```
-        tf = Timeframe.next(minutes=30)
+        tf = Timeframe.next(timedelta(minutes=30))
         tf = Timeframe.next("300 days")
         ```
         """
@@ -191,7 +200,7 @@ class Timeframe:
         return (1.0 + rate) ** years - 1.0
 
     def prepend(self, duration: timedelta | str) -> "Timeframe":
-        """Prepend a duration to this timeframe and return the new timeframe
+        """Append a duration to this timeframe and return the new timeframe
         """
 
         if isinstance(duration, str):
@@ -200,7 +209,7 @@ class Timeframe:
         return Timeframe(self.start - duration, self.end, self.inclusive)
 
     def append(self, duration: timedelta | str) -> "Timeframe":
-        """Prepend a duration to this timeframe and return the new timeframe
+        """Append a duration to this timeframe and return the new timeframe
         """
 
         if isinstance(duration, str):

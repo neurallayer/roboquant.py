@@ -54,7 +54,7 @@ class SimpleTrader(Trader):
                 logger.info("existing order exists")
                 continue
 
-            if asset in result:
+            if any(o.asset == asset for o in result):
                 logger.info("multiple signals for same asset")
                 continue
 

@@ -7,15 +7,23 @@ from roboquant.common.asset import Asset
 from roboquant.common.monetary import Amount
 
 
+def _to_decimal(value: Decimal | str | int | float) -> Decimal:
+    """Coerce a numeric value to `Decimal` without losing precision."""
+    if isinstance(value, Decimal):
+        return value
+    return Decimal(str(value))
+
+
 @dataclass(slots=True, frozen=True)
 class Order:
     """
     A trading order for a particular asset. Orders are immutable.
 
-    Each order has a mandatory `size` and a `limit` price. Orders with a positive `size`
-    are buy orders, and with a negative `size` are sell orders.
+    Each order has a mandatory `size`. Orders with a positive `size` are buy orders, and with a
+    negative `size` are sell orders. The optional `limit` price is the maximum price for a buy
+    order or the minimum price for a sell order; if not set it is a market order.
 
-    The `gtd` (good till date) is optional, and if not set implies the order is valid
+    The `tif` (time in force) is optional, and if not set implies the order is valid
     for the DAY. The `info` can hold any arbitrary properties set on the order.
 
     The `id`, `fill` and `time` properties should only be set by the `Broker`.
@@ -60,8 +68,11 @@ class Order:
     to the broker. This is also used to determine when a DAY order has expired."""
 
     def __post_init__(self):
+        # Coerce to Decimal so `is_zero()`/`remaining` arithmetic never fails on int/float/str input
+        object.__setattr__(self, "size", _to_decimal(self.size))
+        object.__setattr__(self, "fill", _to_decimal(self.fill))
         if self.size.is_zero() and self.id == "":
-                raise ValueError("Can only Cancel orders with an Id")
+            raise ValueError("Can only Cancel orders with an Id")
 
     def cancel(self) -> "Order":
         """
@@ -98,17 +109,22 @@ class Order:
         Returns:
             A new order with the updated size and limit.
         """
-        assert self.id, "Can only update an order with an assigned id"
-        assert self.size, "Cannot modify a cancellation order, size has to be non-zero"
+        if not self.id:
+            raise ValueError("Can only update an order with an assigned id")
+        if self.size.is_zero():
+            raise ValueError("Cannot modify a cancellation order, size has to be non-zero")
 
         if size is not None:
-            assert not size.is_zero(), "size cannot be set to zero, use order.cancel() to cancel an order"
+            size = _to_decimal(size)
+            if size.is_zero():
+                raise ValueError("size cannot be set to zero, use order.cancel() to cancel an order")
 
         size = size if size is not None else self.size
         limit = limit if limit is not None else self.limit
         new_order = replace(self, size=size, limit=limit)
 
-        assert self.is_mkt_order == new_order.is_mkt_order, "Cannot swap limit and market orders"
+        if self.is_mkt_order != new_order.is_mkt_order:
+            raise ValueError("Cannot swap limit and market orders")
         return new_order
 
     def get_info(self, key: str, default: Any = None) -> Any:

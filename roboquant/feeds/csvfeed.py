@@ -154,6 +154,8 @@ class CSVFeed(MemoryFeed):
                     else:
                         pb = Bar(asset, ohlcv, freq)
 
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=timezone.utc)
                     self._add_item(dt.astimezone(timezone.utc), pb)
 
     @classmethod
