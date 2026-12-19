@@ -73,7 +73,7 @@ class CryptoFeed(MemoryFeed):
 
                     since = row[0] + 1
 
-                    logger.info("retrieved symbol=%s items=%s last=%s", symbol, len(rows), dt)
+                    logger.info("retrieved symbol=%s items=%s", symbol, len(rows))
             except Exception:
                 logger.exception("Error retrieving symbol=%s", symbol, exc_info=True)
 
