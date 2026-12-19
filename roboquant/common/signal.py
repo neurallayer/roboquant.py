@@ -26,7 +26,7 @@ class SignalType(Flag):
     """Indicates that this signal can be used for both entering and exiting a position size"""
 
     def __repr__(self) -> str:
-        return self.name.split(".")[-1] if self.name else super().__repr__()
+        return self.name.split(".")[-1] # type: ignore
 
 @dataclass(slots=True, frozen=True)
 class Signal:
