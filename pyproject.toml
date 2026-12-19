@@ -38,7 +38,7 @@ preset = "strict"
 
 [project]
 name = "roboquant"
-version = "2.9.5.dev1"
+version = "2.9.6"
 authors = [{ name = "roboquant team", email = "info@roboquant.org" }]
 description = "A fast algorithmic trading platform with support for AI based strategies"
 readme = "README.md"
@@ -107,6 +107,5 @@ dev = [
   "tensorboard>=2.21.0",
   "jupyter-book>=2.1.6",
   "pip>=26.2.1",
-  "pyrefly>=1.3.1",
   "pandas-stubs>=3.0.5.260730",
 ]
