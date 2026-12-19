@@ -1,6 +1,6 @@
 import random
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, ClassVar
 
 import pandas as pd
 
@@ -33,11 +33,11 @@ class Timeframe:
 
     __slots__ = "start", "end", "inclusive"
 
-    EMPTY: "Timeframe"
+    EMPTY: ClassVar["Timeframe"]
     """Represents an empty timeframe, with a start- and end-time
     set to the same value."""
 
-    INFINITE: "Timeframe"
+    INFINITE: ClassVar["Timeframe"]
     """Represents an infinite timeframe, with a start time set to the year 1900
     and an end time set to the year 2200."""
 
