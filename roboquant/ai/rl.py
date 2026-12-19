@@ -59,7 +59,7 @@ class TradingEnv(gym.Env[Any, Any]):
         self.account: Account
         self.obs_feature = obs_feature
         self.reward_feature = reward_feature
-        self.timefame = timeframe
+        self.timeframe = timeframe
         self.journal_factory = journal_factory
         self.journal: Journal | None = None
         self.epoch = 0
@@ -123,7 +123,7 @@ class TradingEnv(gym.Env[Any, Any]):
         self.reward_feature.reset()
         self.epoch += 1
 
-        self._event_gen = self.feed.play(self.timefame)
+        self._event_gen = self.feed.play(self.timeframe)
         if self.journal_factory:
             self.journal = self.journal_factory(f"epoch-{self.epoch}")
 
